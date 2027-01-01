@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Add the optional Express entry point with request decryption middleware.
+- Add an explicit encrypted JSON response helper.
+- Document body limits, error handling and authenticated context.
+
+Install with `npm install sealcove@0.4.0` or `yarn add sealcove@0.4.0`.
+
 ## 0.3.0
 
 - Add Node.js stream encryption and decryption using the SC02 envelope.

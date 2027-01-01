@@ -159,6 +159,37 @@ appropriate disk protection. Temporary files are removed after completion,
 including on errors. A process crash can leave temporary files behind.
 The caller is responsible for removing partial destination files on failure.
 
+## Express
+
+The Express adapter has no runtime dependency on Express. Configure a JSON
+body size limit and apply the middleware only to routes that expect encryption.
+
+```ts
+import express from "express";
+import { decryptRequestBody, sendEncryptedJSON } from "sealcove/express";
+
+const app = express();
+const context = { associatedData: "POST /profile" };
+app.post("/profile",
+  express.json({ limit: "64kb" }),
+  decryptRequestBody(ring, context),
+  async (req, res, next) => {
+    try {
+      // Validate req.body and authorize the operation before using it.
+      await sendEncryptedJSON(res, ring, { received: true }, context);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+```
+
+Clients send `{ "sealed": "<sc2 envelope>" }` using the same associated data.
+Handle `SealCoveRequestError` in your Express error handler with a generic
+400 response. The adapter wraps key resolver failures in this error as well,
+so monitor your key service separately. Use TLS and normal authentication and
+authorization for every protected route.
+
 ## Format and security
 
 The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, and AES-GCM ciphertext with a 16 byte authentication tag. The header and UTF-8 associated data are authenticated. String and JSON outputs use `sc1.` followed by unpadded base64url of the binary envelope.

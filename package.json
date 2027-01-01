@@ -1,6 +1,6 @@
 {
   "name": "sealcove",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Authenticated encryption for strings, JSON, files and bytes.",
   "type": "module",
   "sideEffects": false,
@@ -16,6 +16,10 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "import": "./dist/express.js"
     }
   },
   "files": [
