@@ -195,6 +195,22 @@ appropriate disk protection. Temporary files are removed after completion,
 including on errors. A process crash can leave temporary files behind.
 The caller is responsible for removing partial destination files on failure.
 
+For file paths, use the atomic helpers to keep incomplete output private.
+
+```ts
+import { encryptFileAtomic, decryptFileAtomic } from "sealcove/node";
+
+await encryptFileAtomic("report.pdf", "report.sc", streamKey);
+await decryptFileAtomic("report.sc", "restored.pdf", streamKey);
+```
+
+The helpers stage output in a private directory beside the destination and
+create the final path with a hard link. The destination must not exist and
+the filesystem must support hard links. This provides atomic visibility,
+without a guarantee of durability after power loss. Decryption also needs
+temporary plaintext storage as described above. A process crash may leave
+staging files behind.
+
 ## Express
 
 The Express adapter has no runtime dependency on Express. Configure a JSON

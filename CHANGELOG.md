@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+- Add `encryptFileAtomic` and `decryptFileAtomic` for Node.js streaming files.
+- Stage output privately and create the destination without overwriting it.
+- Document filesystem requirements and temporary storage.
+
+Install with `npm install sealcove@1.2.0` or `yarn add sealcove@1.2.0`.
+
+## 1.1.0
+
+- Add `Keyring.needsRotation` to authenticate an envelope and check its key ID.
+- Add `Keyring.rotateIfNeeded` to skip re-encryption for current keys.
+- Document safe use during database migrations.
+
+Install with `npm install sealcove@1.1.0` or `yarn add sealcove@1.1.0`.
+
 ## 1.1.0
 
 - Add `Keyring.needsRotation` to authenticate an envelope and check its key ID.

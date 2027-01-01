@@ -29,6 +29,10 @@ directory on disk. Choose a protected temporary volume and account for
 leftover files after a process crash. A failed write may leave a partial
 destination. Remove it before retrying.
 
+The atomic file helpers stage output beside the destination and create the
+final path with a hard link. The directory must be trusted and the filesystem
+must support hard links. A crash can leave private staging files behind.
+
 Associated data is authenticated and must be supplied again during decryption.
 Use a stable record identifier to prevent moving encrypted values between
 records. Associated data is not secret.
