@@ -182,4 +182,17 @@ export class Keyring {
   async rotate(value: string, options: EncryptionOptions = {}): Promise<string> {
     return this.encryptString(await this.decryptString(value, options), options);
   }
+
+  /** Authenticate the envelope before checking whether it uses the active key. */
+  async needsRotation(value: string, options: EncryptionOptions = {}): Promise<boolean> {
+    await this.decryptString(value, options);
+    return value.split('.')[1] !== this.activeKeyId;
+  }
+
+  /** Keep an authenticated current envelope or re-encrypt it with the active key. */
+  async rotateIfNeeded(value: string, options: EncryptionOptions = {}): Promise<{ value: string; rotated: boolean }> {
+    const plaintext = await this.decryptString(value, options);
+    if (value.split('.')[1] === this.activeKeyId) return { value, rotated: false };
+    return { value: await this.encryptString(plaintext, options), rotated: true };
+  }
 }

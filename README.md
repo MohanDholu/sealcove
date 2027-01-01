@@ -155,6 +155,12 @@ have been migrated or expired. Keyring envelopes use the `sc2` prefix.
 For existing `sc1` data, decrypt with the original key and encrypt with the
 keyring explicitly.
 
+For a migration, use `await ring.rotateIfNeeded(sealed, options)`. It returns
+`{ value, rotated }`. Save `value` when `rotated` is true. The helper
+authenticates the envelope even when the key is current. Use
+`await ring.needsRotation(sealed, options)` when you only need the check.
+Both operations require access to the key and the original associated data.
+
 ## Streaming files in Node.js
 
 ```ts

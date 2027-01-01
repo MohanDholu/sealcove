@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Add `Keyring.needsRotation` to authenticate an envelope and check its key ID.
+- Add `Keyring.rotateIfNeeded` to skip re-encryption for current keys.
+- Document safe use during database migrations.
+
+Install with `npm install sealcove@1.1.0` or `yarn add sealcove@1.1.0`.
+
 ## 1.0.0
 
 - Stabilize the documented core, keyring, Node.js, Express and field APIs.
