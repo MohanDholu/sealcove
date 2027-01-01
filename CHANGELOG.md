@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+- Stabilize the documented core, keyring, Node.js, Express and field APIs.
+- Add security guidance and document the scope of the release review.
+- Add AES-GCM interoperability and stream failure checks.
+
+Install with `npm install sealcove@1.0.0` or `yarn add sealcove@1.0.0`.
+
 ## 0.6.0
 
 - Add automated Node.js compatibility and encryption checks.
@@ -46,3 +54,5 @@ Install with `npm install sealcove@0.2.0` or `yarn add sealcove@0.2.0`.
 
 - Add AES-256-GCM encryption for strings, JSON, bytes, blobs and Node.js files.
 - Include TypeScript declarations and ES module exports.
+
+Install with `npm install sealcove@0.1.0` or `yarn add sealcove@0.1.0`.

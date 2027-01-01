@@ -1,7 +1,7 @@
 {
   "name": "sealcove",
-  "version": "0.6.0",
-  "description": "Authenticated encryption for strings, JSON, files and bytes.",
+  "version": "1.0.0",
+  "description": "AES-256-GCM encryption for JavaScript, TypeScript, Node.js and Express, with key rotation and file streaming.",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
@@ -31,7 +31,8 @@
     "README.md",
     "ROADMAP.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

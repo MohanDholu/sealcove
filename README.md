@@ -4,7 +4,15 @@ SealCove is a TypeScript library for encrypting and decrypting strings, JSON, by
 
 ## Getting started
 
-This source release is version 0.1.0. It has not been published to npm. To build it locally, run:
+Install the package with either npm or Yarn.
+
+```sh
+npm install sealcove
+# or
+yarn add sealcove
+```
+
+For a source checkout, install dependencies and build locally.
 
 ```sh
 npm ci
@@ -20,8 +28,18 @@ yarn build
 
 The package uses ES modules. Node.js 22 or newer is supported. Browser use requires Web Crypto in a secure context and a bundler that resolves package imports. The `sealcove/node` entry point is for Node.js only.
 
-After publication, consumers can install the same package with either
-`npm install sealcove` or `yarn add sealcove`.
+## JavaScript quick start
+
+```js
+import { generateKeyBytes, importKey, encryptString, decryptString } from "sealcove";
+
+const key = await importKey(generateKeyBytes());
+const sealed = await encryptString("Hello", key);
+console.log(await decryptString(sealed, key));
+```
+
+This example creates a temporary key. Store key bytes securely when data needs
+to be decrypted in a later session. TypeScript consumers can use the same imports.
 
 ## Publishing
 
@@ -224,7 +242,9 @@ The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, a
 
 Each encryption uses a fresh random IV. Use a cryptographically generated 32 byte key, limit the amount of data encrypted under each key, and rotate keys as your usage requires. Random IVs have a collision risk that increases with volume. A wrong key, changed ciphertext or different associated data causes decryption to reject. Handle errors without revealing sensitive details to clients.
 
-This initial release has no automatic key rotation, streaming encryption or independent security audit. It does not replace TLS. See [ROADMAP.md](ROADMAP.md) for planned work.
+Key rotation is explicit through the keyring. SealCove does not track per-key
+usage or manage secret storage. See [SECURITY.md](SECURITY.md) for usage limits
+and review scope. An independent security audit has not been performed.
 
 ## License
 
