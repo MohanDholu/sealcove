@@ -125,6 +125,40 @@ have been migrated or expired. Keyring envelopes use the `sc2` prefix.
 For existing `sc1` data, decrypt with the original key and encrypt with the
 keyring explicitly.
 
+## Streaming files in Node.js
+
+```ts
+import { createReadStream, createWriteStream } from "node:fs";
+import { encryptStream, decryptStream } from "sealcove/node";
+import { generateKeyBytes } from "sealcove";
+
+// Load this 32 byte key from your protected key store on subsequent runs.
+const streamKey = generateKeyBytes();
+
+await encryptStream(
+  createReadStream("report.pdf"),
+  createWriteStream("report.sc", { flags: "wx", mode: 0o600 }),
+  streamKey,
+  { associatedData: "report:123" }
+);
+await decryptStream(
+  createReadStream("report.sc"),
+  createWriteStream("restored.pdf", { flags: "wx", mode: 0o600 }),
+  streamKey,
+  { associatedData: "report:123" }
+);
+```
+
+Streams use the SC02 format and support messages up to 2^36 minus 32 bytes.
+The stream API accepts 32 raw key bytes. Store them securely and reuse the same
+key for decryption. Use a separate key for streaming where practical.
+Decryption writes plaintext to a private temporary directory and authenticates
+it before sending it to the destination. Set `tempDirectory` in decryption
+options to choose the parent directory. Ensure it has sufficient space and
+appropriate disk protection. Temporary files are removed after completion,
+including on errors. A process crash can leave temporary files behind.
+The caller is responsible for removing partial destination files on failure.
+
 ## Format and security
 
 The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, and AES-GCM ciphertext with a 16 byte authentication tag. The header and UTF-8 associated data are authenticated. String and JSON outputs use `sc1.` followed by unpadded base64url of the binary envelope.

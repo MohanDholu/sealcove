@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Add Node.js stream encryption and decryption using the SC02 envelope.
+- Authenticate the entire message before delivering decrypted plaintext.
+- Document temporary storage requirements and stream size limits.
+
+Install with `npm install sealcove@0.3.0` or `yarn add sealcove@0.3.0`.
+
 ## 0.2.0
 
 - Add a keyring with an active key ID and application supplied key resolver.
