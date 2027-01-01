@@ -242,6 +242,25 @@ Handle `SealCoveRequestError` in your Express error handler with a generic
 so monitor your key service separately. Use TLS and normal authentication and
 authorization for every protected route.
 
+For context that varies by request, pass a resolver after your authentication
+middleware. The resolver may return a promise.
+
+```ts
+import type { Request } from "express";
+
+app.post("/profile", authenticate, express.json({ limit: "64kb" }),
+  decryptRequestBody(ring, (req: Request) => {
+    const user = (req as Request & { user?: { id: string } }).user;
+    if (!user) throw new Error("Authentication required");
+    return { associatedData: JSON.stringify(["profile", user.id]) };
+  }),
+  handleProfile
+);
+```
+
+The client must use the same context when encrypting. Choose values from
+trusted server state. Context binding alone does not prevent replay.
+
 ## Selective JSON fields
 
 ```ts

@@ -12,6 +12,9 @@ installation commands and release notes.
 | 0.5.0 | Selective JSON field encryption |
 | 0.6.0 | Compatibility checks and release workflows |
 | 1.0.0 | Stable documented APIs and internal security review |
+| 1.1.0 | Authenticated key migration helpers |
+| 1.2.0 | Atomic file output helpers |
+| 1.3.0 | Request specific Express encryption context |
 
 ## Future work
 

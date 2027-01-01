@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Allow Express request decryption options to be resolved per request.
+- Support synchronous and asynchronous context resolvers.
+- Forward context resolver errors to the Express error handler.
+
+Install with `npm install sealcove@1.3.0` or `yarn add sealcove@1.3.0`.
+
 ## 1.2.0
 
 - Add `encryptFileAtomic` and `decryptFileAtomic` for Node.js streaming files.
