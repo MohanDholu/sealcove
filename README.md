@@ -1,0 +1,108 @@
+# SealCove
+
+SealCove is a TypeScript library for encrypting and decrypting strings, JSON, bytes and files using Web Crypto AES-256-GCM.
+
+## Getting started
+
+This source release is version 0.1.0. It has not been published to npm. To build it locally, run:
+
+```sh
+npm ci
+npm run build
+```
+
+Yarn can also install dependencies and build the source package.
+
+```sh
+yarn install
+yarn build
+```
+
+The package uses ES modules. Node.js 22 or newer is supported. Browser use requires Web Crypto in a secure context and a bundler that resolves package imports. The `sealcove/node` entry point is for Node.js only.
+
+After publication, consumers can install the same package with either
+`npm install sealcove` or `yarn add sealcove`.
+
+## Publishing
+
+From the package directory, sign in with an npm account authorized to publish
+the package. Run the release checks described in the roadmap before publishing.
+
+```sh
+npm login
+npm publish --access public
+```
+
+Modern Yarn can publish to the same npm registry using `yarn npm publish --access public`.
+Publish each version only once. npm may require two-factor authentication.
+
+## Keys
+
+```ts
+import { generateKeyBytes, importKey } from "sealcove";
+
+const keyBytes = generateKeyBytes();
+const key = await importKey(keyBytes);
+```
+
+Store the 32 key bytes in a secrets manager or another protected key store if you need to decrypt data later. Retrieve and import the same bytes for decryption. The imported key is nonexportable. Keep keys separate from ciphertext and never commit them to source control. The example creates a new key for the current session.
+
+## Strings and JSON
+
+```ts
+import { encryptString, decryptString, encryptJSON, decryptJSON } from "sealcove";
+
+const sealed = await encryptString("Hello", key);
+const text = await decryptString(sealed, key);
+
+const encrypted = await encryptJSON({ email: "a@example.com" }, key, {
+  associatedData: "users:123"
+});
+const user = await decryptJSON<{ email: string }>(encrypted, key, {
+  associatedData: "users:123"
+});
+```
+
+The same associated data must be supplied when decrypting. It is authenticated and must be available separately. JSON follows `JSON.stringify` semantics. Validate decrypted JSON at your application boundary when its shape matters.
+
+## Bytes and Node.js buffers
+
+```ts
+import { encryptBytes, decryptBytes } from "sealcove";
+
+const sealed = await encryptBytes(Buffer.from("hello"), key);
+const original = await decryptBytes(sealed, key);
+const buffer = Buffer.from(original);
+```
+
+Both functions accept Uint8Array, including Node.js Buffer, and return Uint8Array. Store the complete encrypted envelope.
+
+## Files
+
+```ts
+import { encryptFile, decryptFile } from "sealcove/node";
+
+await encryptFile("report.pdf", "report.sc", key);
+await decryptFile("report.sc", "restored.pdf", key);
+```
+
+The destination must not exist. Node.js creates output files with mode 0600 where supported. These functions read the entire file into memory. Browser users can use `encryptBlob` and `decryptBlob` with a File or Blob from the main entry point. File names and MIME types are not included in the encrypted data.
+
+```ts
+import { encryptBlob, decryptBlob } from "sealcove";
+
+const sealedFile = await encryptBlob(file, key);
+const restoredBlob = await decryptBlob(sealedFile, key);
+```
+
+## Format and security
+
+The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, and AES-GCM ciphertext with a 16 byte authentication tag. The header and UTF-8 associated data are authenticated. String and JSON outputs use `sc1.` followed by unpadded base64url of the binary envelope.
+
+Each encryption uses a fresh random IV. Use a cryptographically generated 32 byte key, limit the amount of data encrypted under each key, and rotate keys as your usage requires. Random IVs have a collision risk that increases with volume. A wrong key, changed ciphertext or different associated data causes decryption to reject. Handle errors without revealing sensitive details to clients.
+
+This initial release has no automatic key rotation, streaming encryption or independent security audit. It does not replace TLS. See [ROADMAP.md](ROADMAP.md) for planned work.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
