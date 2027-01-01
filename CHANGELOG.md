@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+
+- Add MohanDholu as the package author.
+- Link the GitHub repository, project homepage and issue tracker in package metadata.
+
+Install with `npm install sealcove@1.3.1` or `yarn add sealcove@1.3.1`.
+
 ## 1.3.0
 
 - Allow Express request decryption options to be resolved per request.

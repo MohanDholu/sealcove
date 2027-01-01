@@ -1,5 +1,7 @@
 # SealCove
 
+Maintained by [MohanDholu](https://github.com/MohanDholu).
+
 SealCove is a TypeScript library for encrypting and decrypting strings, JSON, bytes and files using Web Crypto AES-256-GCM.
 
 ## Getting started
