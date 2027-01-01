@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- Add automated Node.js compatibility and encryption checks.
+- Add npm and Yarn package installation checks.
+- Add GitHub Actions workflows for checks and manual npm releases.
+- Document how maintainers configure trusted publishing.
+
+Install with `npm install sealcove@0.6.0` or `yarn add sealcove@0.6.0`.
+
 ## 0.5.0
 
 - Add selective JSON field encryption and decryption through `sealcove/fields`.

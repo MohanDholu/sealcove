@@ -1,6 +1,6 @@
 {
   "name": "sealcove",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Authenticated encryption for strings, JSON, files and bytes.",
   "type": "module",
   "sideEffects": false,
@@ -35,10 +35,14 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.mjs",
+    "check:install": "bash scripts/check-install.sh",
+    "prepublishOnly": "npm run build && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.8.0"
-  }
+  },
+  "packageManager": "yarn@4.9.2"
 }

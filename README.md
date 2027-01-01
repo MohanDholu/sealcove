@@ -25,6 +25,18 @@ After publication, consumers can install the same package with either
 
 ## Publishing
 
+### Maintainer checks
+
+Run `npm ci`, `npm run build` and `npm test` before a release. With Yarn
+and Corepack available, run `bash scripts/check-install.sh` from the source directory to
+check installation from the packed archive with both package managers.
+
+The GitHub Actions release workflow uses npm trusted publishing. Configure
+the npm package's trusted publisher for this repository and
+`.github/workflows/release.yml`, and configure the `npm-release` environment
+in GitHub before running it. The workflow publishes the version in
+`package.json` and requires a repository hosted on GitHub.
+
 From the package directory, sign in with an npm account authorized to publish
 the package. Run the release checks described in the roadmap before publishing.
 

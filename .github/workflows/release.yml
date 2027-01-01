@@ -1,0 +1,23 @@
+name: Publish package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.19.0
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Set repository metadata
+        run: npm pkg set "repository.type=git" "repository.url=git+https://github.com/${GITHUB_REPOSITORY}.git"
+      - run: npm publish --provenance --access public
