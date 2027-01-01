@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Add selective JSON field encryption and decryption through `sealcove/fields`.
+- Bind each encrypted field to its path and optional record context.
+- Reject missing, overlapping and unsafe paths.
+
+Install with `npm install sealcove@0.5.0` or `yarn add sealcove@0.5.0`.
+
 ## 0.4.0
 
 - Add the optional Express entry point with request decryption middleware.
@@ -22,6 +30,8 @@ Install with `npm install sealcove@0.3.0` or `yarn add sealcove@0.3.0`.
 - Add authenticated key IDs, JSON helpers and explicit rotation.
 - Keep the original SC01 APIs available for existing encrypted data.
 - Add key management examples to the README.
+
+Install with `npm install sealcove@0.2.0` or `yarn add sealcove@0.2.0`.
 
 ## 0.1.0
 

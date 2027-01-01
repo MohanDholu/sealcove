@@ -190,6 +190,22 @@ Handle `SealCoveRequestError` in your Express error handler with a generic
 so monitor your key service separately. Use TLS and normal authentication and
 authorization for every protected route.
 
+## Selective JSON fields
+
+```ts
+import { encryptFields, decryptFields } from "sealcove/fields";
+
+const paths = [["email"], ["contacts", 0, "phone"]] as const;
+const context = { associatedData: "users:123" };
+const encrypted = await encryptFields(user, paths, ring, context);
+const restored = await decryptFields(encrypted, paths, ring, context);
+```
+
+Paths use strings for object keys and numbers for array positions. All paths
+must exist and must not overlap. The helpers return a JSON copy. Each field is
+bound to its path and the supplied context. Use a stable record ID as context
+to prevent copying encrypted fields between records.
+
 ## Format and security
 
 The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, and AES-GCM ciphertext with a 16 byte authentication tag. The header and UTF-8 associated data are authenticated. String and JSON outputs use `sc1.` followed by unpadded base64url of the binary envelope.
