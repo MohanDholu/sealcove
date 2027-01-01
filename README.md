@@ -95,6 +95,36 @@ const sealedFile = await encryptBlob(file, key);
 const restoredBlob = await decryptBlob(sealedFile, key);
 ```
 
+## Key rotation
+
+```ts
+import { Keyring } from "sealcove";
+
+// keys is a Map<string, CryptoKey> populated from your protected key store.
+const ring = new Keyring({
+  activeKeyId: "2027-01",
+  resolveKey: (id) => {
+    const key = keys.get(id);
+    if (!key) throw new Error("Unknown key ID");
+    return key;
+  }
+});
+
+const sealed = await ring.encryptJSON({ email: "a@example.com" }, {
+  associatedData: "users:123"
+});
+const user = await ring.decryptJSON<{ email: string }>(sealed, {
+  associatedData: "users:123"
+});
+```
+
+To rotate, create a keyring with the new active ID while retaining old keys in
+the resolver. Call `ring.rotate(sealed, options)` and save the returned value
+in your database. Retire old keys only after all dependent data and backups
+have been migrated or expired. Keyring envelopes use the `sc2` prefix.
+For existing `sc1` data, decrypt with the original key and encrypt with the
+keyring explicitly.
+
 ## Format and security
 
 The binary envelope contains the four ASCII bytes `SC01`, a random 12 byte IV, and AES-GCM ciphertext with a 16 byte authentication tag. The header and UTF-8 associated data are authenticated. String and JSON outputs use `sc1.` followed by unpadded base64url of the binary envelope.

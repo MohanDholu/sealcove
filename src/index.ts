@@ -129,3 +129,57 @@ export async function decryptBlob(value: Blob, key: CryptoKey, options: Encrypti
   const bytes = await decryptBytes(new Uint8Array(await value.arrayBuffer()), key, options);
   return new Blob([bytes]);
 }
+
+export interface KeyringOptions {
+  activeKeyId: string;
+  /** Resolve a key from your own secret store. Never return key bytes from a public API. */
+  resolveKey: (id: string) => CryptoKey | Promise<CryptoKey>;
+}
+
+function validateKeyId(id: string): void {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new SealCoveError('Invalid key ID');
+}
+
+function keyContext(id: string, options: EncryptionOptions): EncryptionOptions {
+  return { associatedData: JSON.stringify(['sealcove:keyring:1', id, options.associatedData ?? null]) };
+}
+
+/** Encrypt with the active key and decrypt using the authenticated key ID. */
+export class Keyring {
+  private readonly activeKeyId: string;
+  private readonly resolveKey: KeyringOptions['resolveKey'];
+
+  constructor(options: KeyringOptions) {
+    validateKeyId(options.activeKeyId);
+    this.activeKeyId = options.activeKeyId;
+    this.resolveKey = options.resolveKey;
+  }
+
+  async encryptString(value: string, options: EncryptionOptions = {}): Promise<string> {
+    const key = await this.resolveKey(this.activeKeyId);
+    const sealed = await encryptString(value, key, keyContext(this.activeKeyId, options));
+    return `sc2.${this.activeKeyId}.${sealed}`;
+  }
+
+  async decryptString(value: string, options: EncryptionOptions = {}): Promise<string> {
+    const match = /^sc2[.]([A-Za-z0-9_-]{1,64})[.](sc1[.].+)$/.exec(value);
+    if (!match) throw new SealCoveError('Invalid keyring envelope');
+    const [, id, sealed] = match;
+    return decryptString(sealed, await this.resolveKey(id), keyContext(id, options));
+  }
+
+  async encryptJSON(value: unknown, options: EncryptionOptions = {}): Promise<string> {
+    const json = JSON.stringify(value);
+    if (json === undefined) throw new SealCoveError('Value is not JSON serializable');
+    return this.encryptString(json, options);
+  }
+
+  async decryptJSON<T = unknown>(value: string, options: EncryptionOptions = {}): Promise<T> {
+    return JSON.parse(await this.decryptString(value, options)) as T;
+  }
+
+  /** Decrypt using the envelope's key and encrypt using this keyring's active key. */
+  async rotate(value: string, options: EncryptionOptions = {}): Promise<string> {
+    return this.encryptString(await this.decryptString(value, options), options);
+  }
+}
